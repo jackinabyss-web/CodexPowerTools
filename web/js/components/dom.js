@@ -48,3 +48,12 @@ export function setText(el, text){ el.textContent = text; }
 export function badge(text, cls){
   return h('span', {class: `pt-badge${cls ? ' ' + cls : ''}`, text});
 }
+
+// Guard clickable elements that also allow text selection (cards, ranking names)
+// so dragging/double-clicking to copy does not accidentally trigger navigation/filter.
+export function hasSelectionWithin(el){
+  if (typeof window === 'undefined' || !el || !window.getSelection) return false;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.toString().trim()) return false;
+  return (sel.anchorNode && el.contains(sel.anchorNode)) || (sel.focusNode && el.contains(sel.focusNode));
+}

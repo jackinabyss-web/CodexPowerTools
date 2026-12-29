@@ -6,23 +6,29 @@
 
 - 按日、周、月查看趋势，可切换 Token 和美元，按日期、项目、模型交叉筛选。
 - 项目和模型排行支持排序。悬停查看精确值，展开明细查看输入、缓存命中、输出和推理用量。
-- 读取普通 JSONL 和 Zstandard 压缩日志，增量更新本地索引，支持手动刷新、深浅色和窄面板。
+- 读取普通 JSONL 和 Zstandard 压缩日志，增量更新本地索引，支持手动刷新、文本选中复制、深浅色和窄面板。
 
-## Windows 安装
+## 用 AI 安装
 
-需要 Git、Node.js 22.20.0 或兼容的更新版本，以及带有 Codex CLI 和 MCP Apps 侧栏支持的桌面客户端。建议先在 PowerShell 中用 `node -v` 和 `codex --version` 确认环境。把仓库放到准备长期保留的目录。
+复制下面整段提示词，发给能在本机执行终端命令的 Codex 或其他 AI 编程助手。首次安装和后续更新都可以使用这段提示词。
 
-```powershell
-git clone https://github.com/jackinabyss-web/CodexPowerTools.git
-Set-Location CodexPowerTools
-npm.cmd run build
-codex mcp add codex_powertools -- (Get-Command node.exe).Source (Resolve-Path .\dist\lib\server.mjs).Path
-codex mcp get codex_powertools
+```text
+请在我的电脑上安装或更新 Codex PowerTools，让我能从 Codex 桌面客户端的左侧栏打开用量看板。
+仓库地址为 https://github.com/jackinabyss-web/CodexPowerTools.git
+
+1. 检查 Git、Node.js（至少 22.20.0，支持 Zstandard）和 Codex CLI 是否可用。缺少工具时停止并告诉我缺什么，不要自行安装全局依赖。
+2. 用 codex mcp list 检查已有注册。如果发现开发版 powertools_poc、同名服务指向其他程序或注册状态无法确认，先问我，不要删除、覆盖或重复注册。
+3. 首次安装时，将仓库克隆到用户主目录下的 CodexPowerTools 文件夹。更新时沿用已有安装位置。若目标目录已存在，确认它是上述仓库的根目录、origin 地址正确且工作区干净，再执行 git pull --ff-only。检查或拉取失败就停止，保留现有文件。
+4. 进入已确认的仓库根目录，运行 node scripts/build.mjs 构建。确认 dist/lib/server.mjs、dist/panel.html 和 dist/pricing/pricing.json 均存在且非空。任何一步失败都不要继续注册。
+5. 仅在首次注册时执行 codex mcp add codex_powertools -- "<Node 可执行文件绝对路径>" "<仓库内 dist/lib/server.mjs 的绝对路径>"。请先解析并替换两个路径，保留引号。更新已有服务时保留原配置，不要先删除再添加，不要直接改写 config.toml。
+6. 用 codex mcp get codex_powertools 核对启动命令、入口路径和启用状态。告诉我安装路径、验证结果，以及如何在侧栏打开和固定看板。不要自动重启客户端，不要输出密钥或完整配置。
 ```
 
-在 Codex 左侧「更多」中找到 **Codex PowerTools**，打开后可固定。首次扫描需要几秒。如果未出现，在 MCP 设置中重新启用服务。已注册开发版 `powertools_poc` 的用户请避免重复注册。新安装直接使用上面的服务入口，无需执行开发版迁移脚本。
+### 打开看板
 
-更新时在仓库目录执行 `git pull --ff-only` 和 `npm.cmd run build`，重新启用 MCP 服务，再右键刷新侧栏应用。底部输入框由宿主控制。卸载服务可运行 `codex mcp remove codex_powertools`，本地缓存会保留。
+在 Codex 左侧「更多」中找到 **Codex PowerTools**，打开后可固定。首次扫描可能需要几秒。更新后，在 MCP 设置中重新启用该服务，再右键点击左侧的 **Codex PowerTools**，选择「刷新」。
+
+如需卸载，可以告诉 AI「请仅移除 Codex PowerTools 的 `codex_powertools` 服务注册，保留项目文件、本地缓存和其他 MCP 服务」。
 
 ## 数据与计价
 

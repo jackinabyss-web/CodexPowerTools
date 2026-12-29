@@ -44,15 +44,36 @@ export function createTrendSection(ctx){
     tooltip.style.top = `${top}px`;
   }
 
+  function trendSignature(data, gran, metric){
+    if (!data) return 'null';
+    const buckets = data.trend || [];
+    const parts = [gran, metric, buckets.length];
+    for (const b of buckets) {
+      const t = b.totals || {};
+      const tk = t.tokens || {};
+      const c = t.cost || {};
+      const cov = t.coverage || {};
+      parts.push(`${b.key}:${b.periodStart || ''}:${b.periodEnd || ''}:${b.actualStart}:${b.actualEnd}:${b.partialStart ? 1 : 0}:${b.partialEnd ? 1 : 0}:${t.events || 0}:${tk.total || 0}:${tk.input || 0}:${tk.cached || 0}:${tk.cacheWrite || 0}:${tk.output || 0}:${tk.reasoning || 0}:${tk.unpricedTokens || 0}:${cov.num || 0}/${cov.den || 0}:${c.picoUsd || '0'}:${c.hasKnown ? 1 : 0}:${c.complete ? 1 : 0}`);
+    }
+    return parts.join('|');
+  }
+
   let redraw = null;
+  let lastSig = null;
   const observer = new ResizeObserver(() => redraw?.());
   observer.observe(body);
   function update(data, prefs){
-    redraw = null;
     const gran = prefs ? prefs.granularity : 'day';
     const metric = prefs ? prefs.metric : 'tokens';
     for (const g of Object.keys(granButtons)) granButtons[g].setAttribute('aria-pressed', g === gran ? 'true' : 'false');
     for (const m of Object.keys(metricButtons)) metricButtons[m].setAttribute('aria-pressed', m === metric ? 'true' : 'false');
+    const sig = trendSignature(data, gran, metric);
+    if (sig === lastSig && body.firstChild) {
+      if (redraw) redraw();
+      return;
+    }
+    lastSig = sig;
+    redraw = null;
     clear(body);
     clear(tooltip);
     tooltip.hidden = true;

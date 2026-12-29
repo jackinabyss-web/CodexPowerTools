@@ -1,4 +1,4 @@
-import {h, clear} from './dom.js';
+import {h, clear, hasSelectionWithin} from './dom.js';
 import {tokenDisplay, formatUsdView, formatPercent, sharePercent, compareByMetric} from '../format.js';
 import {sortRankingRows} from '../state.js';
 
@@ -61,7 +61,7 @@ export function createRankingTable(ctx, dimension){
           class: 'pt-rowbtn', type: 'button', text: row.label,
           title: row.label + (selected ? ' · 点击取消筛选' : ' · 点击筛选'),
           'aria-pressed': selected ? 'true' : 'false',
-          on: {click: () => ctx.actions.toggleFilter(isProject ? 'project' : 'model', row.id)},
+          on: {click: (e) => { if (e && e.detail > 0 && hasSelectionWithin(e.currentTarget)) return; ctx.actions.toggleFilter(isProject ? 'project' : 'model', row.id); }},
         });
       }
       const usdCell = h('span', {

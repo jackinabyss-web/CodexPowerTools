@@ -33,10 +33,6 @@ export function createHeader(ctx){
       const p = view.scanProgress || (data && data.scan && data.scan.progress) || {};
       progressText.textContent = `读取进度 ${p.filesDone || 0}/${p.filesTotal || 0} · ${p.percent || 0}%`;
       progressBar.style.width = `${Math.max(0, Math.min(100, p.percent || 0))}%`;
-    } else if (refreshing) {
-      progressEl.hidden = false;
-      progressText.textContent = '正在检查更新…';
-      progressBar.style.width = '100%';
     } else {
       progressEl.hidden = true;
     }

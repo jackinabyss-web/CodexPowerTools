@@ -4,6 +4,7 @@ body {
   /* The desktop host overlays its own composer outside the app frame. */
   height: calc(100dvh - max(72px, env(safe-area-inset-bottom, 0px)));
   overflow-y: auto;
+  scrollbar-gutter: stable;
   scroll-padding-block: 12px;
   margin: 0;
   font-family: var(--pt-font-family);
@@ -11,6 +12,8 @@ body {
   line-height: var(--pt-line-height);
   color: var(--pt-color-text);
   background: var(--pt-color-bg);
+  user-select: text;
+  -webkit-user-select: text;
 }
 h1, h2, h3, h4, p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }

@@ -142,7 +142,14 @@ export function createMcpServer({service, getHtml, toolOptions = {}}){
         // Older pinned tabs can still refresh using their previous address.
         if (p.uri === URI || /^ui:\/\/powertools\/panel-[0-9a-f]{16}\.html$/.test(p.uri)) {
           const text = await getHtml();
-          return {contents: [{uri: p.uri, mimeType: MIME_TYPE, text, _meta: {ui: {csp: {connectDomains: [], resourceDomains: []}}}}]};
+          return {
+            contents: [{
+              uri: p.uri,
+              mimeType: MIME_TYPE,
+              text,
+              _meta: {ui: {csp: {connectDomains: [], resourceDomains: []}, permissions: {clipboardWrite: {}}}},
+            }],
+          };
         }
         throw {code: -32602, message: 'Unknown resource'};
       }

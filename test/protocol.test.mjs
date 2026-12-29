@@ -120,6 +120,7 @@ test('MCP protocol: initialize, tools/list, resources, tool calls, errors and st
     assert.equal(read.contents[0].mimeType, 'text/html;profile=mcp-app');
     assert.ok(typeof read.contents[0].text === 'string' && read.contents[0].text.includes('<!doctype html>'));
     assert.deepEqual(read.contents[0]._meta.ui.csp, {connectDomains: [], resourceDomains: []});
+    assert.deepEqual(read.contents[0]._meta.ui.permissions, {clipboardWrite: {}});
 
     // open_powertools keeps original text
     const openRes = await client.request('tools/call', {name: 'open_powertools', arguments: {}});

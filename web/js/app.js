@@ -31,6 +31,7 @@ const appState = {
   pollBusy: false,
   bgTimer: null,
   seq: 0,
+  pendingRender: false,
   ui: {expanded: new Set(), sortDir: {projects: 'desc', models: 'desc'}},
   saveTimer: null,
   components: {},
@@ -84,6 +85,20 @@ function viewState(){
   };
 }
 
+function hasActiveSelection(){
+  if (typeof window === 'undefined' || !window.getSelection) return false;
+  const sel = window.getSelection();
+  return !!(sel && !sel.isCollapsed && sel.toString().trim());
+}
+
+function renderChrome(){
+  const view = viewState();
+  const c = appState.components;
+  if (!c.header) return;
+  c.header.update(view);
+  c.statusBanner.update(view);
+}
+
 function renderAll(){
   const data = appState.data;
   const prefs = appState.prefs;
@@ -92,17 +107,18 @@ function renderAll(){
   const y = document.body.scrollTop;
   const c = appState.components;
   if (!c.header) return;
+  appState.pendingRender = false;
   c.header.update(view);
   c.statusBanner.update(view);
   c.summaryCards.update(data, prefs);
   c.filterBar.update(data, prefs, range);
   c.activeChips.update(data, prefs);
   c.rangeSummary.update(data, prefs, range);
-  c.trendSection.update(data, prefs);
   c.rankingProjects.update(data, prefs, appState.ui);
   c.rankingModels.update(data, prefs, appState.ui);
   c.detailSection.update(data, prefs, appState.ui);
   c.coveragePanel.update(data);
+  c.trendSection.update(data, prefs);
   if (Math.abs(document.body.scrollTop - y) > 1) {
     document.body.scrollTop = y;
   }
@@ -210,7 +226,7 @@ function startScanPolling(){
         appState.scanProgress = null;
         refresh({silent: true});
       } else {
-        renderAll();
+        renderChrome();
       }
     } catch {
       // transient error: keep polling; the poll interval will retry
@@ -232,12 +248,14 @@ async function refresh({silent = false, initial = false} = {}){
   const seq = ++appState.seq;
   appState.refreshing = true;
   if (initial) appState.loading = true;
-  renderAll();
+  renderChrome();
+  let updated = false;
   try {
     const params = summaryParams();
     const data = await fetchSummary(params);
     if (seq !== appState.seq) return;
     handleSummaryData(data, {initial});
+    updated = true;
     appState.refreshError = null;
     appState.loading = false;
     const scan = data && data.scan ? data.scan : null;
@@ -256,7 +274,14 @@ async function refresh({silent = false, initial = false} = {}){
   } finally {
     if (seq === appState.seq) {
       appState.refreshing = false;
-      renderAll();
+      if (!updated) {
+        renderChrome();
+      } else if (silent && !initial && hasActiveSelection()) {
+        appState.pendingRender = true;
+        renderChrome();
+      } else {
+        renderAll();
+      }
     }
   }
 }
@@ -305,12 +330,170 @@ function startBackgroundTimer(){
   }, 60000);
 }
 
+function setupCopySupport(){
+  let toastTimer = null;
+  let nativeCopySeq = 0;
+
+  const toastEl = document.createElement('div');
+  toastEl.className = 'pt-toast';
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.hidden = true;
+  document.body.appendChild(toastEl);
+
+  const menuEl = document.createElement('div');
+  menuEl.className = 'pt-ctx-menu';
+  menuEl.setAttribute('role', 'menu');
+  menuEl.hidden = true;
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'pt-ctx-menu__item';
+  copyBtn.setAttribute('role', 'menuitem');
+  const labelSpan = document.createElement('span');
+  labelSpan.textContent = '复制';
+  const kbdSpan = document.createElement('span');
+  kbdSpan.className = 'pt-ctx-menu__kbd';
+  kbdSpan.textContent = /Mac|iPhone|iPad/i.test(navigator.platform || '') ? '⌘C' : 'Ctrl+C';
+  copyBtn.append(labelSpan, kbdSpan);
+  menuEl.appendChild(copyBtn);
+  document.body.appendChild(menuEl);
+
+  let pendingCopyText = '';
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; toastTimer = null; }, 1500);
+  }
+
+  function hideMenu(){
+    menuEl.hidden = true;
+    pendingCopyText = '';
+  }
+
+  function getSelectedText(){
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+      const start = active.selectionStart, end = active.selectionEnd;
+      if (typeof start === 'number' && typeof end === 'number' && end > start) {
+        return String(active.value || '').slice(start, end);
+      }
+    }
+    const sel = window.getSelection ? window.getSelection() : null;
+    return sel && !sel.isCollapsed ? sel.toString() : '';
+  }
+
+  async function copyText(text){
+    if (!text) return false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    try {
+      const sel = window.getSelection ? window.getSelection() : null;
+      const saved = [];
+      if (sel) {
+        for (let i = 0; i < sel.rangeCount; i++) saved.push(sel.getRangeAt(i).cloneRange());
+      }
+      const prevFocus = document.activeElement;
+      const isEditable = prevFocus && (prevFocus.tagName === 'INPUT' || prevFocus.tagName === 'TEXTAREA');
+      const editStart = isEditable ? prevFocus.selectionStart : null;
+      const editEnd = isEditable ? prevFocus.selectionEnd : null;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
+      ta.focus({preventScroll: true});
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (isEditable && typeof prevFocus.focus === 'function') {
+        try {
+          prevFocus.focus({preventScroll: true});
+          if (typeof editStart === 'number' && typeof editEnd === 'number') {
+            prevFocus.setSelectionRange(editStart, editEnd);
+          }
+        } catch {}
+      } else if (sel && saved.length) {
+        sel.removeAllRanges();
+        for (const r of saved) sel.addRange(r);
+      } else if (prevFocus && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus({preventScroll: true}); } catch {}
+      }
+      return !!ok;
+    } catch {
+      return false;
+    }
+  }
+
+  copyBtn.addEventListener('mousedown', (e) => { e.preventDefault(); });
+  copyBtn.addEventListener('click', () => {
+    const text = pendingCopyText || getSelectedText();
+    hideMenu();
+    if (!text) return;
+    copyText(text).then((ok) => { showToast(ok ? '已复制' : '复制失败，请重试'); });
+  });
+
+  document.addEventListener('copy', () => {
+    nativeCopySeq++;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menuEl.hidden) {
+      hideMenu();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key || '').toLowerCase() === 'c') {
+      const text = getSelectedText();
+      if (!text) return;
+      const before = nativeCopySeq;
+      setTimeout(() => {
+        if (nativeCopySeq === before) {
+          copyText(text).then((ok) => { if (ok) showToast('已复制'); });
+        }
+      }, 30);
+    }
+  });
+
+  document.addEventListener('contextmenu', (e) => {
+    const text = getSelectedText();
+    if (!text) {
+      hideMenu();
+      return;
+    }
+    e.preventDefault();
+    pendingCopyText = text;
+    menuEl.hidden = false;
+    const mw = menuEl.offsetWidth || 108;
+    const mh = menuEl.offsetHeight || 36;
+    const left = Math.max(4, Math.min(window.innerWidth - mw - 4, e.clientX));
+    const top = Math.max(4, Math.min(window.innerHeight - mh - 4, e.clientY));
+    menuEl.style.left = `${left}px`;
+    menuEl.style.top = `${top}px`;
+  });
+
+  document.addEventListener('mousedown', (e) => {
+    if (!menuEl.hidden && !menuEl.contains(e.target)) hideMenu();
+  });
+  document.body.addEventListener('scroll', hideMenu, {passive: true});
+  window.addEventListener('blur', hideMenu);
+  document.addEventListener('selectionchange', () => {
+    if (appState.pendingRender && !hasActiveSelection()) renderAll();
+  });
+}
+
 export async function bootApp(){
   const root = document.getElementById('app');
   if (!root) return;
   const local = loadLocalPrefs();
   if (local) appState.prefs = local;
   buildLayout();
+  setupCopySupport();
   renderAll();
   initBridge().catch(() => {});
   refresh({initial: true});

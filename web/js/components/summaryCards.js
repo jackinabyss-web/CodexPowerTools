@@ -1,4 +1,4 @@
-import {h, clear} from './dom.js';
+import {h, clear, hasSelectionWithin} from './dom.js';
 import {formatTokens, formatCompactTokens, formatPercent, formatUsdView} from '../format.js';
 
 const PERIOD_DEFS = [
@@ -17,7 +17,7 @@ export function createSummaryCards(ctx){
     const subEl = h('div', {class: 'pt-card__sub', text: ''});
     const btn = h('button', {
       class: 'pt-card', type: 'button', 'aria-pressed': 'false',
-      on: {click: () => ctx.actions.setRangeMode(def.mode)},
+      on: {click: (e) => { if (e && e.detail > 0 && hasSelectionWithin(btn)) return; ctx.actions.setRangeMode(def.mode); }},
     },
     labelEl,
     hintEl,
