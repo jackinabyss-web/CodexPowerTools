@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.codex/
+.env*
+*.jsonl
+*.zst
+*.sqlite*
+*.log
+*.orig.mjs
+index-v*.json*
+prefs.json
+aliases.json
+coverage/
+work/
+outputs/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,96 @@
+{
+  "version": "2026-12-29.1",
+  "currency": "USD",
+  "verifiedAt": "2026-12-29",
+  "sources": [
+    {
+      "url": "https://developers.openai.com/api/docs/pricing/",
+      "checkedAt": "2026-12-29",
+      "note": "OpenAI API Pricing：Standard 档文本 Token 价、Prompt caching 30m/12h 写入价、Short/Long context 切换；长上下文档位费率取自该页面 Standard 长上下文数据。"
+    }
+  ],
+  "priceUnit": "USD per 1,000,000 tokens",
+  "assumptions": [
+    "服务档位按 Standard（标准）估算；日志未记录实际服务档位（Fast/Ultrafast/Batch 等）。",
+    "长上下文阈值 272,000 输入 Token（含缓存命中）：单次请求 input_tokens ≤ 272,000 用 Short 价，> 272,000 用 Long 价，整笔请求的输入与输出均按所选档位计价。",
+    "本机日志中 cache_write_input_tokens 恒为 0，无法确认该字段是否已计入 input_tokens，因此所有模型的 cacheWriteTreatment 均设为 unknown：当 cacheWrite>0 时保留 Token 并整笔标记未估价；当 cacheWrite=0 时不影响计价。",
+    "官方 12 小时缓存写入价约为 30 分钟写入价的 2.5 倍，日志未区分写入时长，若未来启用缓存写入计费默认按 30m 写入价估算。"
+  ],
+  "aliases": {},
+  "models": {
+    "gpt-6.3-astra": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 8, "cachedInput": 0.4, "cacheWrite": 10, "output": 40},
+      "long": {"input": 16, "cachedInput": 0.8, "cacheWrite": 20, "output": 60}
+    },
+    "gpt-6.2-astra": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 8, "cachedInput": 0.4, "cacheWrite": 10, "output": 40},
+      "long": {"input": 16, "cachedInput": 0.8, "cacheWrite": 20, "output": 60}
+    },
+    "gpt-6.2-sol": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 2, "cachedInput": 0.1, "cacheWrite": 2.5, "output": 10},
+      "long": {"input": 4, "cachedInput": 0.2, "cacheWrite": 5, "output": 15}
+    },
+    "gpt-6.1-sol": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 2, "cachedInput": 0.1, "cacheWrite": 2.5, "output": 10},
+      "long": {"input": 4, "cachedInput": 0.2, "cacheWrite": 5, "output": 15}
+    },
+    "gpt-6-sol": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 2, "cachedInput": 0.2, "cacheWrite": 2.5, "output": 10},
+      "long": {"input": 4, "cachedInput": 0.4, "cacheWrite": 5, "output": 15}
+    },
+    "gpt-6-astra": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 10, "cachedInput": 1, "cacheWrite": 12.5, "output": 50},
+      "long": {"input": 20, "cachedInput": 2, "cacheWrite": 25, "output": 75}
+    },
+    "gpt-5.6-sol": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 5, "cachedInput": 0.5, "cacheWrite": 6.25, "output": 30},
+      "long": {"input": 10, "cachedInput": 1, "cacheWrite": 12.5, "output": 45}
+    },
+    "gpt-5.6-terra": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 2, "cachedInput": 0.2, "cacheWrite": 2.5, "output": 12},
+      "long": {"input": 4, "cachedInput": 0.4, "cacheWrite": 5, "output": 18}
+    },
+    "gpt-5.6-luna": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 0.2, "cachedInput": 0.02, "cacheWrite": 0.25, "output": 1.2},
+      "long": {"input": 0.4, "cachedInput": 0.04, "cacheWrite": 0.5, "output": 1.8}
+    },
+    "gpt-5.5": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 5, "cachedInput": 0.5, "cacheWrite": null, "output": 30},
+      "long": {"input": 10, "cachedInput": 1, "cacheWrite": null, "output": 45}
+    },
+    "gpt-5.4": {
+      "longContextThreshold": 272000,
+      "cacheWriteTreatment": "unknown",
+      "short": {"input": 2.5, "cachedInput": 0.25, "cacheWrite": null, "output": 15},
+      "long": {"input": 5, "cachedInput": 0.5, "cacheWrite": null, "output": 22.5}
+    },
+    "gpt-5.3-codex": {
+      "longContextThreshold": null,
+      "cacheWriteTreatment": "unknown",
+      "deprecated": true,
+      "note": "官方页面 Specialized models > Codex 分组，标注 deprecated；仅有单一档位（无长上下文价、未列缓存写入价）。",
+      "short": {"input": 3.5, "cachedInput": 0.35, "cacheWrite": null, "output": 28},
+      "long": null
+    }
+  }
+}

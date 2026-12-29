@@ -1,0 +1,3 @@
+* text=auto eol=lf
+fixtures/sidebar-v0.mjs -text
+*.png binary

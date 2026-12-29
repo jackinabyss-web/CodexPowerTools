@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --pt-font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --pt-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --pt-font-size-xs: 12px;
+  --pt-font-size-sm: 13px;
+  --pt-font-size-md: 13px;
+  --pt-font-size-lg: 14px;
+  --pt-font-size-xl: 18px;
+  --pt-font-size-xxl: 21px;
+  --pt-line-height: 1.45;
+  --pt-space-1: 4px;
+  --pt-space-2: 8px;
+  --pt-space-3: 12px;
+  --pt-space-4: 16px;
+  --pt-space-5: 20px;
+  --pt-space-6: 24px;
+  --pt-radius-sm: 6px;
+  --pt-radius-md: 10px;
+  --pt-radius-lg: 13px;
+  --pt-max-width: 1160px;
+
+
+  --pt-color-bg: light-dark(#fff, #212121);
+  --pt-color-surface: var(--pt-color-bg);
+  --pt-color-surface-2: light-dark(#f6f6f6, #2c2c2c);
+  --pt-color-border: light-dark(#e7e7e7, #393939);
+  --pt-color-border-strong: light-dark(#dcdcdc, #484848);
+  --pt-color-text: light-dark(#191919, #f1f1f1);
+  --pt-color-text-2: light-dark(#575757, #c2c2c2);
+  --pt-color-text-3: light-dark(#727272, #aaa);
+  --pt-color-accent: var(--pt-color-text);
+  --pt-color-accent-hover: light-dark(#373737, #d9d9d9);
+  --pt-color-accent-contrast: var(--pt-color-bg);
+  --pt-color-accent-soft: light-dark(#eff3fa, #293647);
+  --pt-color-warn: light-dark(#8a5300, #efbc74);
+  --pt-color-warn-bg: light-dark(#fff5e5, #3a2c12);
+  --pt-color-danger: light-dark(#ae2923, #ffaaa3);
+  --pt-color-danger-bg: light-dark(#fff0ef, #3b1c1a);
+  --pt-color-success: light-dark(#0b6e39, #6cc79a);
+  --pt-color-focus: light-dark(#2667ce, #92bfff);
+  --pt-chart-grid: var(--pt-color-border);
+  --pt-chart-axis: var(--pt-color-text-3);
+  --pt-chart-label: var(--pt-chart-axis);
+  --pt-chart-bar: light-dark(#5285d5, #83aef2);
+  --pt-chart-bar-hover: light-dark(#235bb5, #b2cffe);
+  --pt-chart-bar-partial: light-dark(#8bade2, #6387c0);
+  --pt-chart-bar-unpriced: light-dark(#bcbcbc, #777);
+  --pt-shadow-sm: none;
+  --pt-shadow-md: 0 4px 16px light-dark(#00000012, #00000044);
+  --pt-transition: 120ms ease;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }

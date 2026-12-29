@@ -1,0 +1,17 @@
+{
+  "name": "codex-powertools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Codex PowerTools v1 - local usage dashboard (zero runtime dependencies)",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "bench": "node scripts/bench.mjs",
+    "host-sim": "node scripts/host-sim.mjs",
+    "verify:real": "node scripts/verify-real.mjs"
+  }
+}
